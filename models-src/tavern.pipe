@@ -1,0 +1,62 @@
+# The tavern seen by the keeper from behind the bar: the bar top in front, the room beyond with its tables and
+# benches, the fireplace, the quest board, barrels, a window onto the evening, the door, the stairs up to the rooms
+# and a wheel of candles. Dishes to hand over are their own parts. Front of the bar faces -y. Metres, Z up.
+flat()
+def P(p, n, c, r=0.7) = mat(p, n, color=c, roughness=r)
+# the bar: a long wooden counter with a darker top and a footrail
+bar_body = box(3.0, 0.55, 1.0, z0=0) | bevel(vertical, 0.03, segs=2) | P("wood", "#7a4b2f")
+bar_planks = join([box(0.02, 0.02, 0.96, z0=0.02, at=(-1.4 + 0.25 * i, -0.28, 0)) for i in range(12)]) | P("wood_dark", "#5a3520")
+bar_top = box(3.15, 0.7, 0.07, z0=1.0) | bevel(all, 0.02, segs=2) | P("bar_top", "#9a6a3f", 0.5)
+taps = join([cyl(0.025, 0.25, z0=1.07, at=(x, 0.15, 0), segs=10) | add(box(0.03, 0.12, 0.03, at=(x, 0.08, 1.3))) for x in (0.85, 1.05)]) | P("brass", "#c9a03a", 0.35)
+mugs = join([cyl(0.045, 0.11, z0=1.07, at=(x, 0.2, 0), segs=12) for x in (-1.2, -1.08, -0.96)]) | P("tin", "#b8b2a6", 0.4)
+candle = cyl(0.03, 0.12, z0=1.07, at=(-0.4, 0.05, 0), segs=10) | P("wax", "#f4ead2", 0.7)
+candle_flame = sphere(0.02, segs=8, rings=6) | scale(1, 1, 1.8) | move(-0.4, 0.05, 1.22) | mat("flame", color="#ffb347", emission=4)
+# the room: floor, back wall (far, -y), side walls
+floor = box(9.0, 8.0, 0.05, z0=-0.05, at=(0, -3.0, 0)) | P("floor", "#8a5a3a", 0.9)
+floor_lines = join([box(0.02, 8.0, 0.01, at=(-4.4 + 0.4 * i, -3.0, 0.002)) for i in range(23)]) | P("floor_dark", "#6e452b")
+wall_back = box(9.0, 0.2, 3.4, z0=0, at=(0, -6.6, 0)) | cut(box(1.1, 0.4, 1.0, z0=1.2, at=(-2.4, -6.6, 0))) | cut(box(1.0, 0.4, 2.1, z0=0, at=(2.6, -6.6, 0))) | P("plaster", "#e9d9b8", 0.9)
+beams = join([box(0.2, 0.2, 3.4, z0=0, at=(x, -6.45, 0)) for x in (-4.0, -1.2, 1.5, 4.0)] + [box(9.0, 0.22, 0.2, z0=3.1, at=(0, -6.45, 0))] + [box(0.18, 8.0, 0.18, z0=3.2, at=(x, -3.0, 0)) for x in (-3, -1, 1, 3)]) | P("beam", "#5a3520", 0.8)
+wall_left = box(0.2, 8.0, 3.4, z0=0, at=(-4.5, -3.0, 0)) | P("plaster", "#e9d9b8", 0.9)
+wall_right = box(0.2, 8.0, 3.4, z0=0, at=(4.5, -3.0, 0)) | P("plaster", "#e9d9b8", 0.9)
+window_frame = join(box(1.2, 0.25, 0.08, z0=1.16, at=(-2.4, -6.6, 0)), box(1.2, 0.25, 0.08, z0=2.2, at=(-2.4, -6.6, 0)), box(0.08, 0.25, 1.1, z0=1.16, at=(-3.0, -6.6, 0)), box(0.08, 0.25, 1.1, z0=1.16, at=(-1.8, -6.6, 0)), box(0.05, 0.2, 1.05, z0=1.18, at=(-2.4, -6.6, 0)), box(1.1, 0.2, 0.05, z0=1.7, at=(-2.4, -6.6, 0))) | P("beam", "#5a3520", 0.8)
+door = box(0.95, 0.1, 2.05, z0=0, at=(2.6, -6.72, 0)) | P("door", "#6e452b", 0.8)
+door_bands = join(box(0.95, 0.04, 0.08, z0=0.4, at=(2.6, -6.66, 0)), box(0.95, 0.04, 0.08, z0=1.6, at=(2.6, -6.66, 0)), sphere(0.04, at=(2.95, -6.64, 1.0), segs=8, rings=6)) | P("iron", "#3a3633", 0.5)
+# the fireplace on the left wall
+hearth = box(0.5, 1.6, 1.3, z0=0, at=(-4.2, -3.5, 0)) | cut(box(0.6, 0.9, 0.8, z0=0.05, at=(-3.95, -3.5, 0))) | P("stone", "#9a948a", 0.9)
+chimney = box(0.4, 1.2, 2.1, z0=1.3, at=(-4.25, -3.5, 0)) | P("stone", "#9a948a", 0.9)
+mantel = box(0.65, 1.8, 0.1, z0=1.3, at=(-4.1, -3.5, 0)) | P("beam", "#5a3520", 0.8)
+logs = join([cyl(0.08, 0.7, axis="y", at=(-4.0, -3.5, 0.1 + 0.12 * k), segs=10) | rot(0, 0, 15 * (k - 1)) for k in range(3)]) | P("log", "#6e452b", 0.9)
+fire = join([cone(0.13 - 0.03 * k, 0.01, 0.45 - 0.08 * k, z0=0.2, at=(-3.98, -3.5 + 0.18 * (k - 1), 0), segs=8) for k in range(3)]) | mat("fire", color="#ff8a2a", emission=4)
+# the quest board on the right wall, with notices
+board = box(0.1, 1.4, 1.0, z0=1.1, at=(4.38, -2.6, 0)) | bevel(all, 0.02) | P("board", "#9a6a3f", 0.7)
+notices = join([box(0.02, 0.3, 0.38, z0=z, at=(4.32, y, 0)) for (y, z) in [(-3.05, 1.55), (-2.65, 1.62), (-2.25, 1.52), (-2.95, 1.17), (-2.45, 1.2)]]) | P("paper", "#f4ead2", 0.8)
+board_sign = text3d("QUESTS", size=0.13, depth=0.01) | rot(90, 0, -90) | move(4.31, -2.6, 2.17) | P("paint", "#f2c14e", 0.5)
+# tables and benches, three in the room
+def table(x, y) = join(cyl(0.5, 0.06, z0=0.72, at=(x, y, 0), segs=20), cyl(0.07, 0.72, z0=0, at=(x, y, 0), segs=10), cyl(0.3, 0.04, z0=0, at=(x, y, 0), segs=14))
+tables = join(table(-0.95, -2.1), table(0.95, -2.9), table(-0.4, -5.0)) | P("table", "#8a5a3a", 0.7)
+def bench(x, y, a) = join(box(1.1, 0.32, 0.06, z0=0.42), box(0.06, 0.3, 0.42, z0=0, at=(-0.48, 0, 0)), box(0.06, 0.3, 0.42, z0=0, at=(0.48, 0, 0))) | rot(0, 0, a) | move(x, y, 0)
+benches = join(bench(-0.95, -1.25, 0), bench(-0.95, -2.95, 0), bench(0.95, -2.05, 0), bench(0.95, -3.75, 0), bench(-0.4, -4.15, 0), bench(-0.4, -5.85, 0)) | P("bench", "#7a4b2f", 0.8)
+# barrels by the bar and the stairs on the right
+barrels = join([cyl(0.32, 0.9, z0=0, at=(x, y, 0), segs=16) | scale(1, 1, 1) for (x, y) in [(-3.8, 0.0), (-3.8, -0.7), (-3.2, -0.2)]], cyl(0.3, 0.8, z0=0.9, at=(-3.8, -0.35, 0), segs=16)) | P("barrel", "#8a5a3a", 0.8)
+hoops = join([torus(0.325, 0.015, segs=16, rings=4) | move(x, y, z) for (x, y) in [(-3.8, 0.0), (-3.8, -0.7), (-3.2, -0.2)] for z in (0.15, 0.75)]) | P("iron", "#3a3633", 0.5)
+stairs = join([box(1.0, 0.35, 0.22 * (k + 1), z0=0, at=(3.9, -4.2 + 0.35 * k, 0)) for k in range(8)]) | P("stairs", "#7a4b2f", 0.8)
+# a wheel of candles from the ceiling
+chandelier = join(torus(0.6, 0.03, segs=24, rings=6) | move(0, -3.0, 2.55), [cyl(0.01, 0.75, z0=2.55, at=(0.6 * cos(a) * 0.5, -3.0 + 0.6 * sin(a) * 0.5, 0), segs=4) for a in (0, 2.1, 4.2)]) | P("iron", "#3a3633", 0.5)
+chandelier_candles = join([cyl(0.025, 0.1, z0=2.58, at=(0.6 * cos(a), -3.0 + 0.6 * sin(a), 0), segs=8) for a in linspace(0, 2 * pi, 7)[0:6]]) | P("wax", "#f4ead2", 0.7)
+chandelier_flames = join([sphere(0.025, segs=6, rings=4) | scale(1, 1, 1.8) | move(0.6 * cos(a), -3.0 + 0.6 * sin(a), 2.72) for a in linspace(0, 2 * pi, 7)[0:6]]) | mat("flame", color="#ffb347", emission=4)
+# the bard's stage (an upgrade), a little platform in the far corner
+stage = cyl(0.9, 0.2, z0=0, at=(-3.4, -5.6, 0), segs=20) | P("stage", "#9a6a3f", 0.7)
+# dishes to hand over (cloned by the game), lined up off to the side
+dish_stew = join(revolve([(0.001, 0), (0.06, 0), (0.09, 0.06), (0.085, 0.065), (0.055, 0.008), (0.001, 0.008)], segs=16)) | move(6, 0, 0) | P("bowl", "#c9a77a", 0.6)
+dish_stew_top = cyl(0.08, 0.005, z0=0.05, at=(6, 0, 0), segs=16) | P("stew", "#8a4a22", 0.5)
+dish_bread = join(sphere(0.06, segs=12, rings=8) | scale(1.4, 0.9, 0.6) | move(6.4, 0, 0.03)) | P("bread", "#d9a04a", 0.8)
+dish_cheese = extrude2d([(0, 0), (0.08, 0), (0.0, 0.06)], 0.04) | move(6.45, 0.04, 0.0) | P("cheese", "#f2c14e", 0.6)
+dish_pie = join(cyl(0.08, 0.04, z0=0, at=(6.8, 0, 0), segs=16), sphere(0.08, segs=16, rings=8) | scale(1, 1, 0.25) | move(6.8, 0, 0.04)) | P("pie", "#c98a3a", 0.7)
+dish_cider = join(cyl(0.045, 0.12, z0=0, at=(7.2, 0, 0), segs=12), torus(0.03, 0.008, segs=10, rings=4) | rot(90, 0, 0) | move(7.25, 0, 0.06)) | P("tin", "#b8b2a6", 0.4)
+dish_cider_top = cyl(0.04, 0.005, z0=0.115, at=(7.2, 0, 0), segs=12) | P("foam", "#f4ead2", 0.6)
+dish_roast = join(sphere(0.07, segs=14, rings=10) | scale(1.2, 0.9, 0.7) | move(7.6, 0, 0.04), cyl(0.012, 0.06, axis="x", at=(7.7, 0.03, 0.05), segs=6)) | P("roast", "#b8742e", 0.6)
+dish_cake = join(cyl(0.065, 0.06, z0=0, at=(8.0, 0, 0), segs=16), cyl(0.066, 0.015, z0=0.06, at=(8.0, 0, 0), segs=16)) | P("cake", "#f2c14e", 0.6)
+plate = cyl(0.11, 0.012, z0=0, at=(8.4, 0, 0), segs=18) | P("plate", "#e9e1cf", 0.5)
+camera((0, 1.2, 1.9), (0, -4.0, 1.0), fov=55)
+world(top=(0.95, 0.95, 0.95), horizon=(0.9, 0.9, 0.9), strength=1)
+render(size=(500, 800), spp=16)

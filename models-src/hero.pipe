@@ -1,0 +1,101 @@
+# A stylised hero for Tavern of Heroes (the role-play games' person with fantasy gear added): one skeleton, clips, and every optional part
+# (hair, tops, bottoms, hats, glasses, faces). The game shows a few parts and tints materials.
+clips("idle","walk","wave",talk=2,happy=1.6,angry=1.6,think=2,nod=1,shake=1,sit=2,sip=2.4,arms_up=1.6,point=1.4,shock=1.2, once=["arms_up","shock"])
+smooth(50)
+rig = skeleton("biped", 1, names="humanoid", root=true,
+  hips=(0,0,0.30), spine=(0,0,0.35), chest=(0,0,0.41), neck=(0,0,0.52), head=(0,0,0.56), shoulder_l=(0.03,0,0.49), arm_l=(0.10,0,0.485),
+  forearm_l=(0.165,0,0.405), hand_l=(0.215,-0.005,0.33), fingers_l=(0.235,-0.01,0.30), thigh_l=(0.06,0,0.29), shin_l=(0.065,-0.006,0.17), foot_l=(0.07,0.01,0.05), toes_l=(0.072,-0.07,0.02),
+  add=[("hold_l",(0.228,-0.012,0.31),(0.228,-0.07,0.31),"hand_l","socket")])
+def sway(a, f=1) = a*sin(2*pi*f*t)
+p = cycle(rig, clip) if clip=="idle" or clip=="walk" else cycle(rig, "idle")
+p = pose(p, head=(sway(4,1.5),0,sway(5,0.75)), arm_r=35+sway(10,0.5), forearm_r=70+sway(20,1.5), arm_l=10, forearm_l=30+sway(15,1)) if clip=="talk" else p
+hop = keys(t,[(0,0),(0.25,1),(0.5,0),(0.75,1),(1.0,0),(1.6,0)])
+p = pose(p, arm_l=(0,-60-25*hop,0), arm_r=(0,60+25*hop,0), forearm_l=(0,-80-20*hop,0), forearm_r=(0,80+20*hop,0), head=(-8*hop,0,0), move=(0,0,0.05*hop)) if clip=="happy" else p
+st = keys(t,[(0,0),(0.25,1),(0.45,0.5),(0.7,1),(1.6,0)])
+p = pose(p, arm_l=40, forearm_l=(0,0,-110), arm_r=40, forearm_r=(0,0,110), chest=6*st, head=(6*st,0,sway(10,2.5)), move=(0,0,-0.01*st)) if clip=="angry" else p
+p = pose(p, arm_r=(0,110,0), forearm_r=(0,40+28*sin(2*pi*t*2.5),0), head=(0,0,-6)) if clip=="wave" else p
+p = pose(p, arm_r=55, forearm_r=138, head=(-10,0,8+sway(4,0.5))) if clip=="think" else p
+p = pose(p, head=(14*sin(2*pi*t*2),0,0)) if clip=="nod" else p
+p = pose(p, head=(0,0,22*sin(2*pi*t*2))) if clip=="shake" else p
+p = pose(p, thigh_l=80, thigh_r=80, shin_l=-80, shin_r=-80, move=(0,0,-0.12), arm_l=15, arm_r=15, forearm_l=40, forearm_r=40) if clip=="sit" else p
+lift = keys(t,[(0,0),(0.6,1),(1.6,1),(2.2,0),(2.4,0)])
+p = pose(p, arm_r=45*lift+10, forearm_r=130*lift+20, head=(-10*lift,0,0)) if clip=="sip" else p
+p = pose(p, arm_l=(0,-80,0), arm_r=(0,80,0), forearm_l=(0,-90,0), forearm_r=(0,90,0), head=(0,0,sway(5,0.6))) if clip=="arms_up" else p
+p = pose(p, arm_r=80, forearm_r=5, head=(0,0,-12)) if clip=="point" else p
+p = pose(p, arm_l=(0,-120,0), arm_r=(0,120,0), head=(0,0,sway(6,3))) if clip=="shock" else p
+
+def both(m) = m | mirror(x)
+def ring(z, r, s=0.82) = [(r*cos(2*pi*i/24), s*r*sin(2*pi*i/24), z) for i in range(24)]
+def torso(z0, r0) = loft([ring(q[0],q[1]) for q in spline([(z0,r0),(0.26,0.118),(0.33,0.112),(0.42,0.108),(0.48,0.094),(0.53,0.05)],4)])
+def sleeves(z) = both(tube([(0.05,0,0.475),(0.10,0,0.47),(0.165,0,0.402),(0.215,-0.004,0.342)][0:z], [0.045,0.043,0.039,0.037][0:z], segs=14))
+_top_long = join(torso(0.245, 0.11), sleeves(4)) | remesh(0.015) | decimate(0.45)
+_top_short = join(torso(0.245, 0.11), both(tube([(0.05,0,0.475),(0.10,0,0.47),(0.14,0,0.437)], [0.047,0.046,0.045], segs=14))) | remesh(0.015) | decimate(0.45)
+_robe = join(torso(0.06, 0.165), sleeves(4)) | remesh(0.016) | decimate(0.4)
+_arms_skin = both(tube([(0.12,0,0.45),(0.165,0,0.402),(0.212,-0.004,0.345)], [0.034,0.032,0.03], segs=12))
+_trousers = both(tube([(0.058,0,0.29),(0.064,-0.005,0.17),(0.069,0.008,0.075)], [0.056,0.045,0.04], segs=14)) | add(cyl(0.11,0.05,z0=0.255) | scale(1,0.82,1))
+_shorts = both(tube([(0.058,0,0.29),(0.063,-0.004,0.205)], [0.057,0.05], segs=14)) | add(cyl(0.11,0.05,z0=0.255) | scale(1,0.82,1))
+_shins = both(tube([(0.063,-0.004,0.215),(0.066,-0.005,0.17),(0.069,0.008,0.08)], [0.038,0.036,0.032], segs=12))
+_shoe = join(tube([(0.07,0.008,0.10),(0.07,0.008,0.045)], [0.045,0.044], segs=16), tube([(0.07,0.012,0.04),(0.072,-0.045,0.038),(0.073,-0.075,0.035)], [0.04,0.044,0.032], segs=16)) | cut(box(1,1,0.2,z0=-0.2))
+_head = sphere(0.19, segs=36, rings=24) | scale(1,0.94,1.0) | move(0,0,0.735)
+hy = -0.176
+eyes = both(sphere(0.026, segs=16, rings=10) | scale(0.8,0.45,1.2) | move(0.07,hy-0.004,0.745)) | bind(p,"head") | mat("eye", color=(0.06,0.05,0.05), roughness=0.15)
+shine = both(sphere(0.008, segs=8, rings=6) | move(0.077,hy-0.016,0.758)) | bind(p,"head") | mat("shine", color=(1,1,1), roughness=0.2)
+nose = sphere(0.02, segs=12, rings=8) | scale(1,0.8,1) | move(0,hy-0.018,0.71) | bind(p,"head") | mat("skin", color=(0.93,0.76,0.62))
+ears = both(sphere(0.035, segs=12, rings=8) | scale(0.45,0.8,1) | move(0.188,0.0,0.73)) | bind(p,"head") | mat("skin", color=(0.93,0.76,0.62))
+def brow(a) = both(box(0.05,0.012,0.012) | rot(0,a,0) | move(0.07,hy-0.004,0.792))
+brows = brow(0) | bind(p,"head") | mat("brow", color=(0.2,0.14,0.1))
+brows_angry = brow(-18) | bind(p,"head") | mat("brow", color=(0.2,0.14,0.1))
+brows_worried = brow(16) | bind(p,"head") | mat("brow", color=(0.2,0.14,0.1))
+mouth_smile = arc_tube((0,hy-0.004,0.69), 0.04, 0.03, start=200, end=340, r=0.006, segs=10) | bind(p,"head") | mat("mouth", color=(0.35,0.12,0.1))
+mouth_flat = box(0.05,0.01,0.008) | move(0,hy+0.002,0.672) | bind(p,"head") | mat("mouth", color=(0.35,0.12,0.1))
+mouth_open = sphere(0.022, segs=14, rings=8) | scale(1.1,0.4,0.8) | move(0,hy+0.004,0.672) | bind(p,"head") | mat("mouth", color=(0.35,0.12,0.1))
+mouth_frown = arc_tube((0,hy-0.004,0.645), 0.035, 0.025, start=20, end=160, r=0.006, segs=10) | bind(p,"head") | mat("mouth", color=(0.35,0.12,0.1))
+head = _head | bind(p,"head") | mat("skin", color=(0.93,0.76,0.62), roughness=0.6, subsurface=0.2)
+neck = cyl(0.04,0.06,z0=0.5) | bind(p,["neck","chest"]) | mat("skin", color=(0.93,0.76,0.62))
+hands = both(sphere(0.037, segs=14, rings=10, at=(0.222,-0.01,0.32))) | bind(p, ["hand_l","hand_r"]) | mat("skin", color=(0.93,0.76,0.62))
+arms_skin = _arms_skin | bind(p) | mat("skin", color=(0.93,0.76,0.62))
+top_long = _top_long | bind(p) | mat("top", color=(0.25,0.45,0.7), roughness=0.85)
+top_short = _top_short | bind(p) | mat("top", color=(0.25,0.45,0.7), roughness=0.85)
+robe = _robe | bind(p) | mat("top", color=(0.25,0.45,0.7), roughness=0.85)
+trousers = _trousers | bind(p) | mat("bottom", color=(0.22,0.24,0.3), roughness=0.9)
+shorts = _shorts | bind(p) | mat("bottom", color=(0.22,0.24,0.3), roughness=0.9)
+shins = _shins | bind(p, ["shin_l","shin_r","foot_l","foot_r"]) | mat("skin", color=(0.93,0.76,0.62))
+shoes = both(_shoe) | bind(p, ["foot_l","toes_l","foot_r","toes_r"]) | mat("shoes", color=(0.3,0.2,0.14), roughness=0.6)
+# hair
+_cap = sphere(0.198, segs=32, rings=20) | scale(1.0,0.97,1.0) | move(0,0.012,0.745) | cut(box(0.6,0.3,0.4,at=(0,-0.16,0.62))) | cut(box(0.6,0.6,0.3,z0=0.33))
+_short = _cap | cut(box(0.6,0.12,0.2,at=(0,-0.2,0.72)))
+hair_short = _short | bind(p,"head") | mat("hair", color=(0.18,0.12,0.08), roughness=0.8)
+hair_bob = join(_cap | cut(box(0.6,0.12,0.12,at=(0,-0.2,0.73))), sphere(0.2, segs=28, rings=18) | scale(1.06,1.0,0.9) | move(0,0.03,0.68) | cut(box(0.5,0.3,0.6,at=(0,-0.15,0.6))) | cut(box(0.6,0.6,0.3,z0=0.42))) | bind(p,"head") | mat("hair", color=(0.18,0.12,0.08), roughness=0.8)
+hair_long = join(_cap | cut(box(0.6,0.12,0.12,at=(0,-0.2,0.73))), box(0.34,0.12,0.34,at=(0,0.09,0.56)) | bevel(all,0.05,segs=3)) | bind(p,["head","neck","chest"]) | mat("hair", color=(0.18,0.12,0.08), roughness=0.8)
+hair_bun = join(_short, sphere(0.075, segs=18, rings=12, at=(0,0.13,0.88))) | bind(p,"head") | mat("hair", color=(0.18,0.12,0.08), roughness=0.8)
+hair_curly = join([sphere(0.07, segs=9, rings=6, at=(0.2*cos(a)*sin(b)*0.95, 0.2*sin(a)*sin(b)*0.95+0.02, 0.745+0.2*cos(b))) for a in linspace(0,2*pi,10)[0:9] for b in (0.45,0.95,1.4) if not (sin(a)<-0.5 and b>0.6)]) | bind(p,"head") | mat("hair", color=(0.1,0.07,0.05), roughness=0.9)
+beard = sphere(0.17, segs=24, rings=16) | scale(1,0.9,0.9) | move(0,-0.03,0.69) | cut(box(0.6,0.6,0.4,z0=0.685)) | cut(box(0.6,0.3,0.6,at=(0,0.13,0.6))) | cut(box(0.08,0.2,0.04,at=(0,-0.2,0.672))) | bind(p,"head") | mat("hair", color=(0.18,0.12,0.08), roughness=0.85)
+moustache = both(tube([(0.0,hy-0.012,0.69),(0.03,hy-0.005,0.688),(0.05,hy+0.01,0.678)], [0.012,0.011,0.006], segs=8)) | bind(p,"head") | mat("hair", color=(0.18,0.12,0.08), roughness=0.85)
+glasses = join(both(torus(0.033,0.005,segs=20,rings=6) | rot(90,0,0) | move(0.07,hy-0.03,0.745)), box(0.04,0.006,0.006, at=(0,hy-0.03,0.75)), both(box(0.006,0.16,0.006, at=(0.105,hy+0.05,0.75)))) | bind(p,"head") | mat("glasses", color=(0.1,0.1,0.12), roughness=0.3)
+cap = join(sphere(0.2, segs=28, rings=14) | move(0,0.01,0.75) | cut(box(0.6,0.6,0.4,z0=0.38)), cyl(0.12,0.01,z0=0.79) | scale(1,1,1) | move(0,-0.17,0)) | bind(p,"head") | mat("hat", color=(0.75,0.2,0.18), roughness=0.8)
+sunhat = join(cyl(0.3,0.012,z0=0.83, segs=36), revolve([(0,0.83),(0.17,0.83),(0.16,0.93),(0,0.95)], segs=32)) | bind(p,"head") | mat("hat", color=(0.85,0.75,0.5), roughness=0.9)
+scarf = sphere(0.205, segs=30, rings=20) | scale(1.02,1.0,1.05) | move(0,0.01,0.735) | cut(sphere(0.15, segs=24, rings=16) | scale(1,1,1.25) | move(0,-0.17,0.71)) | cut(box(0.6,0.6,0.3,z0=0.33)) | bind(p,["head","neck"]) | mat("hat", color=(0.55,0.25,0.45), roughness=0.9)
+backpack = box(0.16,0.08,0.2,at=(0,0.13,0.42)) | bevel(all,0.03,segs=2) | bind(p,"chest") | mat("acc", color=(0.3,0.4,0.25), roughness=0.8)
+
+# ---- fantasy gear ----
+helmet = join(sphere(0.205, segs=28, rings=16) | move(0,0.01,0.75) | cut(box(0.6,0.6,0.4,z0=0.33)) | cut(box(0.3,0.2,0.16,at=(0,-0.16,0.72))), box(0.022,0.03,0.11,at=(0,-0.2,0.72)), cone(0.02,0.002,0.12,z0=0.94,segs=8)) | bind(p,"head") | mat("metal", color=(0.7,0.72,0.75), metallic=0.6, roughness=0.35)
+wizard_hat = join(cyl(0.27,0.012,z0=0.84,segs=36), cone(0.17,0.01,0.42,z0=0,segs=24) | rot(-14,0,0) | move(0,0.02,0.84)) | bind(p,"head") | mat("hat", color=(0.3,0.25,0.6), roughness=0.85)
+hood = sphere(0.215, segs=30, rings=20) | scale(1.03,1.06,1.06) | move(0,0.02,0.74) | cut(sphere(0.16, segs=24, rings=16) | scale(1,1,1.2) | move(0,-0.18,0.72)) | cut(box(0.6,0.6,0.3,z0=0.33)) | bind(p,["head","neck"]) | mat("cloak", color=(0.25,0.4,0.25), roughness=0.9)
+cape = sheet(rows=[[(0.15*v, 0.085+0.03*u*u+0.01*abs(v), 0.49-0.36*u) for v in (-1,-0.5,0,0.5,1)] for u in [i/7 for i in range(8)]], t=0.012) | bind(p,["chest","spine","hips"]) | mat("cloak", color=(0.6,0.15,0.15), roughness=0.9)
+sword = join(box(0.03,0.012,0.36,at=(0,0,0.1)), box(0.12,0.02,0.02,at=(0,0,-0.08))) | rot(0,-30,0) | move(-0.02,0.12,0.46) | bind(p,"chest") | mat("metal", color=(0.7,0.72,0.75), metallic=0.6, roughness=0.35)
+sword_grip = cyl(0.012,0.09,z0=-0.17,segs=8) | rot(0,-30,0) | move(-0.02,0.12,0.46) | bind(p,"chest") | mat("wood", color=(0.45,0.3,0.18), roughness=0.7)
+bow = join(tube(spline([(0.08,0.12,0.28),(0.02,0.14,0.45),(-0.08,0.12,0.62)],8),[0.008,0.012,0.008],segs=8), tube([(0.08,0.115,0.28),(-0.08,0.115,0.62)],0.002,segs=4)) | bind(p,"chest") | mat("wood", color=(0.45,0.3,0.18), roughness=0.7)
+quiver = cyl(0.03,0.2,z0=0,segs=12) | rot(0,25,0) | move(0.07,0.12,0.36) | add(join([cyl(0.004,0.06,z0=0,segs=4) | rot(0,25,0) | move(0.11+0.012*k,0.12,0.55) for k in range(-1,2)])) | bind(p,"chest") | mat("leather", color=(0.5,0.32,0.18), roughness=0.7)
+staff = join(cyl(0.012,0.6,z0=0.05,segs=8) | move(0.12,0.11,0), sphere(0.035,at=(0.12,0.11,0.68),segs=12,rings=8)) | bind(p,"chest") | mat("wood", color=(0.45,0.3,0.18), roughness=0.7)
+staff_gem = sphere(0.028,at=(0.12,0.11,0.72),segs=12,rings=8) | bind(p,"chest") | mat("gem", color=(0.4,0.8,1.0), emission=2)
+lute = join(sphere(0.07,segs=16,rings=10) | scale(1,0.45,1.2) | move(0,0.12,0.38), box(0.025,0.02,0.18,at=(0,0.13,0.52))) | rot(0,20,0) | bind(p,"chest") | mat("wood", color=(0.7,0.45,0.22), roughness=0.6)
+shield = cyl(0.11,0.02,axis="y",segs=20) | scale(1,1,1.15) | move(0,0.13,0.4) | bind(p,"chest") | mat("shield", color=(0.2,0.35,0.6), roughness=0.6)
+shield_rim = torus(0.11,0.01,segs=20,rings=6) | rot(90,0,0) | scale(1,1,1.15) | move(0,0.142,0.4) | bind(p,"chest") | mat("metal", color=(0.7,0.72,0.75), metallic=0.6, roughness=0.35)
+pouch = box(0.07,0.04,0.06,at=(0.09,-0.06,0.27)) | bevel(all,0.012) | bind(p,"hips") | mat("leather", color=(0.5,0.32,0.18), roughness=0.7)
+belt = cyl(0.115,0.025,z0=0.27,segs=24) | scale(1,0.84,1) | bind(p,["hips","spine"]) | mat("leather", color=(0.5,0.32,0.18), roughness=0.7)
+
+ground(color=(0.92,0.88,0.8), roughness=0.95)
+world(top=(0.95,0.93,0.88), horizon=(0.95,0.92,0.85), strength=1)
+sun(dir=(0.4,0.8,-1), strength=3)
+camera((0.9,2.2,0.8), (0,0,0.5), fov=30)
+render(size=(480,560), spp=24)

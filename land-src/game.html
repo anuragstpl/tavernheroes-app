@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The land of Millbrook (game) (dev)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#EFE6D0;overflow:hidden}canvas{display:block;touch-action:none}</style></head>
+<body><canvas id="sf"></canvas>
+<script src="src/00_core.js"></script>
+<script src="src/10_pen.js"></script>
+<script src="src/20_kit.js"></script>
+<script src="src/25_life.js"></script>
+<script src="src/30_world.js"></script>
+<script src="src/35_scene.js"></script>
+<script src="src/36_land.js"></script>
+<script src="src/tiles/streets.js"></script>
+<script src="src/tiles/ruins.js"></script>
+<script src="src/tiles/swamp.js"></script>
+<script src="src/tiles/lake.js"></script>
+<script src="src/tiles/mountain.js"></script>
+<script src="src/tiles/forest.js"></script>
+<script src="src/tiles/village.js"></script>
+<script src="src/80_render.js"></script>
+<script src="src/85_unfold.js"></script>
+<script src="src/90_app.js"></script>
+<script src="src/95_tavern_ui.js"></script>
+<script>window.addEventListener('error',e=>{window.__err=(window.__err||'')+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+'\n'});SF.boot();</script>
+</body></html>
