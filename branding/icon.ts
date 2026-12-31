@@ -1,0 +1,42 @@
+// App icon subject: a knight back from a quest, sword raised high, cheering.
+import * as THREE from "three";
+import { INK, Person, loadModel, toon } from "../src/cast";
+import { heroLook } from "../src/world";
+import { num, q, stage } from "./icon-kit";
+
+const st = stage(INK, { pos: [0, 1.0, 2.6], at: [0, 0.88, 0], fov: 30 });
+const base = await loadModel("/models/hero.glb");
+const cls = q.get("cls") ?? "knight";
+const look = heroLook(num("seed", 4), cls, { height: 1, width: 1, topColor: q.get("top") ?? "#3b5a8a", extraColor: q.get("cloak") ?? "#7a2e22" });
+look.extras = look.extras.filter((e) => e !== "sword" && e !== "sword_grip");
+const p = new Person(base, look);
+p.setMood("happy");
+st.scene.add(p.root);
+p.root.rotation.y = num("ry", 0.25);
+p.play(q.get("clip") ?? "arms_up", 0.01, true);
+p.mixer.update(0.02);
+p.mixer.update(num("t", 1.5));
+p.root.updateMatrixWorld(true);
+// the sword, held up in the right hand
+const hand = p.bone("hold_r");
+const at = new THREE.Vector3();
+hand?.getWorldPosition(at);
+const sword = new THREE.Group();
+const L = num("blade", 0.5);
+const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, L, 0.014), toon("#d7dde4"));
+blade.position.y = 0.06 + L / 2;
+const tip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.07, 4), toon("#d7dde4"));
+tip.position.y = 0.06 + L + 0.035;
+tip.rotation.y = Math.PI / 4;
+tip.scale.z = 0.4;
+const guard = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 0.04), toon("#d9a03a"));
+guard.position.y = 0.05;
+const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 10), toon("#6b4b33"));
+grip.position.y = -0.01;
+const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), toon("#d9a03a"));
+pommel.position.y = -0.07;
+sword.add(blade, tip, guard, grip, pommel);
+sword.position.copy(at).add(new THREE.Vector3(num("sx", 0), num("sy", 0), num("sz", 0.02)));
+sword.rotation.z = num("tilt", 0.25);
+st.scene.add(sword);
+st.render();
