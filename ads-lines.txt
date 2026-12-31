@@ -1,0 +1,20 @@
+12-31 18:01:34.429  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:34.430  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:35.518  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:35.518  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:35.577  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:35.577  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:35.674  1508  3612 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-31 18:01:35.718  1508  3612 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-31 18:01:36.235  1508  3612 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-31 18:01:36.323  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:36.323  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:36.341  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:36.341  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:36.370  1508  3711 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-31 18:01:36.401  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:36.401  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:36.406  1069  1386 I HeadsetPhoneState: stopListenForPhoneState(), no listener indicates nothing is listening
+12-31 18:01:36.406  1069  1386 W HeadsetPhoneState: startListenForPhoneState, no event to listen
+12-31 18:01:36.560  1142  1163 I IPCThreadState: oneway function results for code 2 on binder at 0x719b08b97c40 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-31 18:01:36.615  1508  3711 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15

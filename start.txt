@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.anuragstpl.tavernheroes/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.anuragstpl.tavernheroes/.MainActivity
+TotalTime: 2062
+WaitTime: 2083
+Complete
