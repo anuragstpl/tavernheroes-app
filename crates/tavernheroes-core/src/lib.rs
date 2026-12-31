@@ -365,7 +365,7 @@ impl Game {
             let (_, _, stat, opens) = place(pl).unwrap();
             let level = (1 + (day.saturating_sub(opens)) / 3 + r.range(0, 1) as u32).min(9);
             let size = if level <= 2 && k == 0 { 1 } else { r.range(1, 3) as u32 };
-            let need = level * 7 + size * 6 - 2;
+            let need = level * 8 + size * 7 - 1;
             let days = if level >= 4 && r.chance(0.5) { 2 } else { 1 };
             let reward = 20 + level * 18 + size * 10 + days * 15;
             self.save.next_id += 1;
